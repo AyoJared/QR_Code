@@ -1,0 +1,15 @@
+# n8n runtime data
+n8n_data/
+n8n_data/**
+
+# Local secrets and credentials
+.env
+keys/
+
+# Keep personal resume binaries out of Git
+resume/*.pdf
+
+# Logs and OS cruft
+*.log
+.DS_Store
+Thumbs.db

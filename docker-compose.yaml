@@ -1,0 +1,41 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    environment:
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASS}
+
+      # public URL on a dedicated subdomain (NO N8N_PATH)
+      - N8N_PROTOCOL=http
+      - N8N_HOST=localhost
+      - N8N_EDITOR_BASE_URL=https:localhost
+      - WEBHOOK_URL=http:localhost/webook-test/
+      - N8N_PROXY_HOPS=1
+
+      # (optional, nice-to-haves)
+      - DB_SQLITE_POOL_SIZE=1
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+
+    volumes:
+      - ./n8n_data:/home/node/.n8n
+      - ./resume:/files/resume
+    networks: [ web ]
+
+  nginx:
+    image: nginx:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"       # keep 443 only if you install an origin cert
+    volumes:
+      - ./site:/var/www/site
+      - ./nginx:/etc/nginx/conf.d:ro
+    networks: [ web ]
+
+networks:
+  web:
+    external: false
+
